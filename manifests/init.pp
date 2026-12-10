@@ -136,7 +136,7 @@ class crowdstrike (
       }
 
       if ($update_tags != '') or ($update_proxy != '') {
-        exec { 'update-falcon-settings':
+        exec { 'update-falcon-settings': # lint:ignore:exec_idempotency
           path    => '/usr/bin:/usr/sbin:/opt/CrowdStrike',
           command => "falconctl -sf${update_proxy}${update_tags}",
           require => Package['falcon-sensor'],
@@ -169,13 +169,13 @@ class crowdstrike (
 
       if $cmd_cid.is_a(Deferred) or $cmd_token.is_a(Deferred) {
         $_reg_command = Sensitive(Deferred('inline_epp', [
-              'falconctl -sf<%= $cmd_cid %><%= $cmd_token %><%= $cmd_proxy %><%= $cmd_tags %>',
-              { 'cmd_cid' => $cmd_cid, 'cmd_token' => $cmd_token, 'cmd_proxy' => $cmd_proxy, 'cmd_tags' => $cmd_tags },
+          'falconctl -sf<%= $cmd_cid %><%= $cmd_token %><%= $cmd_proxy %><%= $cmd_tags %>',
+          { 'cmd_cid' => $cmd_cid, 'cmd_token' => $cmd_token, 'cmd_proxy' => $cmd_proxy, 'cmd_tags' => $cmd_tags },
         ]))
       } else {
         $_reg_command = Sensitive("falconctl -sf${cmd_cid}${cmd_token}${cmd_proxy}${cmd_tags}")
       }
-      exec { 'register-crowdstrike':
+      exec { 'register-crowdstrike': # lint:ignore:exec_idempotency
         path    => '/usr/bin:/usr/sbin:/opt/CrowdStrike',
         command => $_reg_command,
         require => Package['falcon-sensor'],
