@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## Release 2.0.0
 
 * Switch from PDK to Vox Pupuli tooling (modulesync, voxpupuli-test, gha-puppet CI,
   VoxBox). Thanks @bschonec for the initial work in #30.
@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 * Code style fixes for the stricter linters; no behavior change.
 * Fix registration with a Deferred `provisioning_token` (the EPP template
   referenced `$provisioning-token`, which failed with "Unknown variable").
+* Drop Puppet 7 support.
 
 ## Release 1.4.7
 
