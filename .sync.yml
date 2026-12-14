@@ -1,8 +1,12 @@
-# This file can be used to customize the files managed by PDK.
+---
+# Per-module overrides for voxpupuli/modulesync_config.
+# See https://github.com/voxpupuli/modulesync_config/blob/master/config_defaults.yml
 #
-# See https://github.com/puppetlabs/pdk-templates/blob/main/README.md
-# for more information.
-#
-# See https://github.com/puppetlabs/pdk-templates/blob/main/config_defaults.yml
-# for the default values.
---- {}
+# Releases are done by hand, so drop the Vox Pupuli release automation
+# (it relies on Forge API secrets and the Vox Pupuli 'pccibot' account).
+.github/workflows/release.yml:
+  delete: true
+.github/workflows/prepare_release.yml:
+  delete: true
+.github/workflows/create_tag.yml:
+  delete: true
