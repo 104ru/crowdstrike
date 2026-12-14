@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
   VoxBox). Thanks @bschonec for the initial work in #30.
 * Declare support for OpenVox 8/9 in addition to Puppet 8.
 * Code style fixes for the stricter linters; no behavior change.
+* Fix registration with a Deferred `provisioning_token` (the EPP template
+  referenced `$provisioning-token`, which failed with "Unknown variable").
 
 ## Release 1.4.7
 

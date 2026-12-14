@@ -159,7 +159,7 @@ class crowdstrike (
       if $provisioning_token {
         if $provisioning_token.is_a(Deferred) {
           $cmd_token = Deferred(
-            'inline_epp', [' --provisioning-token="<%= $provisioning-token %>"', { 'provisioning_token' => $provisioning_token }]
+            'inline_epp', [' --provisioning-token="<%= $provisioning_token %>"', { 'provisioning_token' => $provisioning_token }]
           )
         } else {
           $cmd_token = " --provisioning-token=${provisioning_token}"

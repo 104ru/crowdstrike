@@ -312,4 +312,29 @@ describe 'crowdstrike' do
       end
     end
   end
+
+  # Deferred values are only evaluated on the agent, so resolve them here the
+  # same way the agent does and check the command that would actually run.
+  context 'with deferred cid and provisioning_token' do
+    let(:facts) { on_supported_os.values.first }
+    let(:pre_condition) do
+      <<~PUPPET
+        class { 'crowdstrike':
+          cid                => Deferred('sprintf', ['%s', 'AAAAAAAAAAAAA-BBB']),
+          provisioning_token => Deferred('sprintf', ['%s', 'TOKEN123']),
+        }
+      PUPPET
+    end
+
+    it 'renders the registration command on the agent' do
+      env = catalogue.environment_instance
+      Puppet.override(loaders: Puppet::Pops::Loaders.new(env)) do
+        Puppet::Pops::Evaluator::DeferredResolver.resolve_and_replace(facts, catalogue, env)
+      end
+      command = catalogue.resource('Exec', 'register-crowdstrike')[:command]
+      command = command.unwrap if command.respond_to?(:unwrap)
+
+      expect(command).to eq('falconctl -sf --cid="AAAAAAAAAAAAA-BBB" --provisioning-token="TOKEN123" --apd=TRUE')
+    end
+  end
 end
