@@ -136,7 +136,8 @@ class crowdstrike (
       }
 
       if ($update_tags != '') or ($update_proxy != '') {
-        exec { 'update-falcon-settings':
+        # only declared when the falcon_sensor fact differs from the desired settings
+        exec { 'update-falcon-settings': # lint:ignore:exec_idempotency
           path    => '/usr/bin:/usr/sbin:/opt/CrowdStrike',
           command => "falconctl -sf${update_proxy}${update_tags}",
           require => Package['falcon-sensor'],
@@ -158,7 +159,7 @@ class crowdstrike (
       if $provisioning_token {
         if $provisioning_token.is_a(Deferred) {
           $cmd_token = Deferred(
-            'inline_epp', [' --provisioning-token="<%= $provisioning-token %>"', { 'provisioning_token' => $provisioning_token }]
+            'inline_epp', [' --provisioning-token="<%= $provisioning_token %>"', { 'provisioning_token' => $provisioning_token }]
           )
         } else {
           $cmd_token = " --provisioning-token=${provisioning_token}"
@@ -169,13 +170,14 @@ class crowdstrike (
 
       if $cmd_cid.is_a(Deferred) or $cmd_token.is_a(Deferred) {
         $_reg_command = Sensitive(Deferred('inline_epp', [
-              'falconctl -sf<%= $cmd_cid %><%= $cmd_token %><%= $cmd_proxy %><%= $cmd_tags %>',
-              { 'cmd_cid' => $cmd_cid, 'cmd_token' => $cmd_token, 'cmd_proxy' => $cmd_proxy, 'cmd_tags' => $cmd_tags },
+          'falconctl -sf<%= $cmd_cid %><%= $cmd_token %><%= $cmd_proxy %><%= $cmd_tags %>',
+          { 'cmd_cid' => $cmd_cid, 'cmd_token' => $cmd_token, 'cmd_proxy' => $cmd_proxy, 'cmd_tags' => $cmd_tags },
         ]))
       } else {
         $_reg_command = Sensitive("falconctl -sf${cmd_cid}${cmd_token}${cmd_proxy}${cmd_tags}")
       }
-      exec { 'register-crowdstrike':
+      # only declared when the falcon_sensor fact reports no CID registered
+      exec { 'register-crowdstrike': # lint:ignore:exec_idempotency
         path    => '/usr/bin:/usr/sbin:/opt/CrowdStrike',
         command => $_reg_command,
         require => Package['falcon-sensor'],

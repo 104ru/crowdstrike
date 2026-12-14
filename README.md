@@ -19,7 +19,7 @@ antivirus agent.
 ## Description
 
 The modules installs and manages or removes the Falcon Sensor anti-virus
-agent by CrowdStrike. Proxy settings and tags can be confiugred additionaly. 
+agent by CrowdStrike. Proxy settings and tags can be confiugred additionaly.
 
 ## Setup
 

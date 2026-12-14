@@ -85,7 +85,7 @@ describe 'crowdstrike' do
           {
             package_source: '/my/package',
             package_provider: 'rpm',
-            cid: 'AAAAAAAAAAAAA-BBB'
+            cid: 'AAAAAAAAAAAAA-BBB',
           }
         end
 
@@ -100,7 +100,7 @@ describe 'crowdstrike' do
       context 'when cid is unconfigured and no fact deployed' do
         let(:params) do
           {
-            cid: 'AAAAAAAAAAAAA-BBB'
+            cid: 'AAAAAAAAAAAAA-BBB',
           }
         end
 
@@ -121,7 +121,7 @@ describe 'crowdstrike' do
 
         context 'tags set' do
           let(:params) do
-            super().merge(tags: ['org', 'suborg'])
+            super().merge(tags: %w[org suborg])
           end
 
           it { is_expected.to contain_exec('register-crowdstrike').with_command(sensitive('falconctl -sf --cid=AAAAAAAAAAAAA-BBB --apd=TRUE --tags=org,suborg')) }
@@ -155,7 +155,7 @@ describe 'crowdstrike' do
 
         context 'tags are set' do
           let(:params) do
-            super().merge(tags: ['org', 'suborg'])
+            super().merge(tags: %w[org suborg])
           end
 
           it { is_expected.to contain_exec('register-crowdstrike').with_command(sensitive('falconctl -sf --cid=AAAAAAAAAAAAA-BBB --apd=TRUE --tags=org,suborg')) }
@@ -209,11 +209,11 @@ describe 'crowdstrike' do
           let(:facts) do
             super().merge(falcon_sensor: {
                             cid: true,
-                            tags: ['org', 'suborg'],
+                            tags: %w[org suborg],
                           })
           end
           let(:params) do
-            super().merge(tags: ['org', 'suborg'])
+            super().merge(tags: %w[org suborg])
           end
 
           it { is_expected.not_to contain_exec('update-falcon-settings') }
@@ -227,7 +227,7 @@ describe 'crowdstrike' do
                           })
           end
           let(:params) do
-            super().merge(tags: ['org', 'suborg'])
+            super().merge(tags: %w[org suborg])
           end
 
           it { is_expected.to contain_exec('update-falcon-settings').with_command('falconctl -sf --tags=org,suborg') }
@@ -239,7 +239,7 @@ describe 'crowdstrike' do
                             cid: true,
                             proxy_disable: false,
                             proxy_host: 'server.example.com',
-                            proxy_port: 3128
+                            proxy_port: 3128,
                           })
           end
           let(:params) do
@@ -304,12 +304,37 @@ describe 'crowdstrike' do
                           })
           end
           let(:params) do
-            super().merge(tags: ['org', 'suborg'])
+            super().merge(tags: %w[org suborg])
           end
 
           it { is_expected.to contain_exec('update-falcon-settings').with_command('falconctl -sf --tags=org,suborg') }
         end
       end
+    end
+  end
+
+  # Deferred values are only evaluated on the agent, so resolve them here the
+  # same way the agent does and check the command that would actually run.
+  context 'with deferred cid and provisioning_token' do
+    let(:facts) { on_supported_os.values.first }
+    let(:pre_condition) do
+      <<~PUPPET
+        class { 'crowdstrike':
+          cid                => Deferred('sprintf', ['%s', 'AAAAAAAAAAAAA-BBB']),
+          provisioning_token => Deferred('sprintf', ['%s', 'TOKEN123']),
+        }
+      PUPPET
+    end
+
+    it 'renders the registration command on the agent' do
+      env = catalogue.environment_instance
+      Puppet.override(loaders: Puppet::Pops::Loaders.new(env)) do
+        Puppet::Pops::Evaluator::DeferredResolver.resolve_and_replace(facts, catalogue, env)
+      end
+      command = catalogue.resource('Exec', 'register-crowdstrike')[:command]
+      command = command.unwrap if command.respond_to?(:unwrap)
+
+      expect(command).to eq('falconctl -sf --cid="AAAAAAAAAAAAA-BBB" --provisioning-token="TOKEN123" --apd=TRUE')
     end
   end
 end

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+* Switch from PDK to Vox Pupuli tooling (modulesync, voxpupuli-test, gha-puppet CI,
+  VoxBox). Thanks @bschonec for the initial work in #30.
+* Declare support for OpenVox 8/9 in addition to Puppet 8.
+* Code style fixes for the stricter linters; no behavior change.
+* Fix registration with a Deferred `provisioning_token` (the EPP template
+  referenced `$provisioning-token`, which failed with "Unknown variable").
+
 ## Release 1.4.7
 
 * Update PDK to 3.0.
@@ -77,7 +86,7 @@ All notable changes to this project will be documented in this file.
 ## Release 1.2.2
 
 * Merge a [bug fix](https://github.com/104ru/crowdstrike/pull/1) for proxy
-  port type mismatch at comparison. Thanks @richardnixonshead. 
+  port type mismatch at comparison. Thanks @richardnixonshead.
 
 ## Release 1.2.1
 
@@ -86,7 +95,7 @@ All notable changes to this project will be documented in this file.
 ## Release 1.2.0
 
 * Use PDK 2.0, add metadata and unit test.
-* Fix undefined variable if no tags given at registration time. 
+* Fix undefined variable if no tags given at registration time.
 
 ## Release 1.1.0
 
